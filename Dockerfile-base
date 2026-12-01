@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+
+FROM debian:trixie-slim
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ARG TARGETARCH
+ARG FLUTTER_VERSION="3.50.1"
+ARG FLUTTER_AMD64_SHA256="4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678"
+ARG MUTATION_TEST_VERSION="1.8.1"
+
+ENV HOME="/tmp" \
+    FLUTTER_ROOT="/opt/flutter" \
+    PUB_CACHE="/pub-cache" \
+    FLUTTER_SUPPRESS_ANALYTICS="true" \
+    PATH="/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:/opt/pub-cache/bin:/usr/local/bin:$PATH"
+
+WORKDIR /workspace
+
+RUN DEBIAN_FRONTEND=noninteractive apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y dist-upgrade \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y install --no-install-recommends --no-install-suggests \
+        ca-certificates tzdata curl git unzip xz-utils bash \
+        libglu1-mesa libsqlite3-0 libsqlite3-dev lcov \
+    && apt-get clean \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache /tmp/*
+
+RUN mkdir -p /opt /opt/pub-cache /pub-cache /tmp/flutter-dl \
+    && if [[ "${TARGETARCH:-amd64}" == "amd64" ]]; then \
+         curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+           -o /tmp/flutter-dl/flutter.tar.xz \
+         && printf '%s  %s\n' "${FLUTTER_AMD64_SHA256}" "/tmp/flutter-dl/flutter.tar.xz" | sha256sum -c - \
+         && tar -xJf /tmp/flutter-dl/flutter.tar.xz -C /opt; \
+       elif [[ "${TARGETARCH}" == "arm64" ]]; then \
+         git clone --depth 1 --branch "${FLUTTER_VERSION}" https://github.com/flutter/flutter.git /opt/flutter; \
+       else \
+         printf 'Unsupported TARGETARCH: %s\n' "${TARGETARCH}" >&2; \
+         exit 1; \
+       fi \
+    && rm -rf /tmp/flutter-dl \
+    && git config --system --add safe.directory /opt/flutter \
+    && HOME=/root PUB_CACHE=/opt/pub-cache flutter config --no-analytics --no-cli-animations \
+    && HOME=/root PUB_CACHE=/opt/pub-cache flutter precache --universal --linux \
+    && HOME=/root PUB_CACHE=/opt/pub-cache dart pub global activate mutation_test "${MUTATION_TEST_VERSION}" \
+    && printf '#!/usr/bin/env bash\nset -euo pipefail\nPUB_CACHE="/opt/pub-cache" exec /opt/pub-cache/bin/mutation_test "$@"\n' > /usr/local/bin/mutation_test \
+    && chmod 0755 /usr/local/bin/mutation_test \
+    && rm -f /opt/flutter/bin/cache/lockfile /opt/flutter/bin/cache/flutter_version_check.stamp \
+    && ln -s /tmp/flutter.lockfile /opt/flutter/bin/cache/lockfile \
+    && ln -s /tmp/flutter_version_check.stamp /opt/flutter/bin/cache/flutter_version_check.stamp \
+    && sed -i 's|^set -e$|set -e\nif [ -s "/opt/flutter/bin/cache/engine.stamp" ] \&\& [ -f "/opt/flutter/bin/cache/engine.realm" ] \&\& [ -z "${FLUTTER_PREBUILT_ENGINE_VERSION:-}" ] \&\& [ -z "${FLUTTER_REALM:-}" ]; then exit 0; fi|' /opt/flutter/bin/internal/update_engine_version.sh \
+    && groupadd -g 10001 appgroup \
+    && useradd -u 10001 -g appgroup -m -d /home/appuser -s /usr/sbin/nologin appuser \
+    && mkdir -p /workspace /pub-cache \
+    && chown -R root:root /opt/flutter /opt/pub-cache \
+    && chmod -R a+rX /opt/flutter /opt/pub-cache /usr/local/bin /pub-cache \
+    && chown -R 10001:10001 /workspace /pub-cache /home/appuser \
+    && rm -rf /root/.cache /root/.config /root/.dart-tool /root/.flutter* \
+    && find /tmp -mindepth 1 -delete
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD dart --version >/dev/null 2>&1 && test -x /opt/flutter/bin/flutter || exit 1
+
+ARG BUILD_DATE
+LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)" \
+      org.opencontainers.image.title="sinfallas/base-flutter" \
+      org.opencontainers.image.description="Hardened non-root headless multi-arch Flutter 3.50.1 QA-11X v3.0 runner with flutter_tester, sqlite3 FFI, lcov and mutation_test" \
+      org.opencontainers.image.source="https://hub.docker.com/r/sinfallas/base-flutter" \
+      org.opencontainers.image.licenses="GPL-2.0-only" \
+      org.opencontainers.image.created="${BUILD_DATE}"
+
+USER 10001:10001
+CMD ["/bin/bash"]

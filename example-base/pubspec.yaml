@@ -1,0 +1,25 @@
+name: qa11x_flutter_smoke
+description: Minimal QA-11X smoke project for sinfallas/base-flutter offline verification.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sqlite3: ^3.9.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: false
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: system

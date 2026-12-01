@@ -125,4 +125,51 @@ chmod +x build-image
 ```
 
 
+---
+
+## 🧪 Headless Non-Root QA Image (`sinfallas/base-flutter` via `Dockerfile-base`)
+
+In addition to the Android APK/AAB builder (`Dockerfile`), this repository provides [`Dockerfile-base`](Dockerfile-base) for building the lightweight, headless, multi-architecture (`linux/amd64` + `linux/arm64`) **QA-11X Rule Zero** image `sinfallas/base-flutter` (`:3.50`, `:stable`, `:latest`, licensed `GPL-2.0-only`).
+
+### Stack & Offline Guarantees (`Dockerfile-base`)
+* **Base:** `debian:trixie-slim` with default non-root user `10001:10001` (`appuser`), `HOME=/tmp`, `FLUTTER_ROOT=/opt/flutter`, `PUB_CACHE=/pub-cache`.
+* **Flutter / Dart:** Flutter `3.50.1` (`stable`), `flutter_tester` and `sky_engine` pre-cached (`--universal --linux`), and `/opt/flutter/bin/cache/lockfile -> /tmp/flutter.lockfile` for `--read-only` root filesystems.
+* **QA Tooling:** `dart format`, `dart analyze`, `flutter test --no-pub --coverage`, `lcov`, `libsqlite3-0` / `libsqlite3-dev` (FFI offline tests; with `sqlite3 ^3.x`, set `hooks.user_defines.sqlite3.source: system` in `pubspec.yaml` to bind the pre-installed system `libsqlite3.so` offline), and pre-activated `mutation_test` (`/usr/local/bin/mutation_test`).
+* **SBOM (`pubspec.lock`):** Generate CycloneDX SBOM directly via Aqua Trivy (`trivy fs --format cyclonedx --output bom.json .`) without proprietary/non-existent Dart SBOM binaries.
+
+### Local Build & Offline Verification (`example-base/`)
+
+```bash
+# Build headless QA image locally
+DOCKER_BUILDKIT=1 docker build \
+  --build-arg "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
+  -f Dockerfile-base \
+  -t sinfallas/base-flutter:3.50 \
+  -t sinfallas/base-flutter:stable \
+  -t sinfallas/base-flutter:latest .
+
+# 1. Warm-up pub cache (online)
+docker run --rm --restart=no \
+  -u "$(id -u):$(id -g)" \
+  -e HOME=/tmp \
+  -e PUB_CACHE=/pub-cache \
+  -v "$(pwd)/example-base:/workspace" \
+  -v "${HOME}/.cache/qa-11x-pub:/pub-cache" \
+  -w /workspace \
+  sinfallas/base-flutter:latest \
+  flutter pub get
+
+# 2. Air-gapped & read-only QA execution (--network none --read-only)
+docker run --rm --restart=no --network none --read-only \
+  --tmpfs /tmp:rw,exec,nosuid,nodev \
+  -u "$(id -u):$(id -g)" \
+  -e HOME=/tmp \
+  -e PUB_CACHE=/pub-cache \
+  -v "$(pwd)/example-base:/workspace" \
+  -v "${HOME}/.cache/qa-11x-pub:/pub-cache:ro" \
+  -w /workspace \
+  sinfallas/base-flutter:latest \
+  bash -euo pipefail -c "dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos --fatal-warnings && flutter test --no-pub --coverage && lcov --summary coverage/lcov.info"
+```
+
 Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
