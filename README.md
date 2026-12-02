@@ -1,153 +1,51 @@
-# flutter-builder
+# flutter-builder & sinfallas/base-flutter
 
- [![Descargas de Docker](https://img.shields.io/docker/pulls/sinfallas/flutter-builder?style=flat&logo=docker&color=blue)](https://hub.docker.com/r/sinfallas/flutter-builder)
+[![Docker Pulls flutter-builder](https://img.shields.io/docker/pulls/sinfallas/flutter-builder?style=flat&logo=docker&label=flutter-builder%20pulls&color=blue)](https://hub.docker.com/r/sinfallas/flutter-builder)
+[![Docker Pulls base-flutter](https://img.shields.io/docker/pulls/sinfallas/base-flutter?style=flat&logo=docker&label=base-flutter%20pulls&color=0db7ed)](https://hub.docker.com/r/sinfallas/base-flutter)
+[![Multi-Arch base-flutter](https://img.shields.io/badge/base--flutter-linux%2Famd64%20%7C%20linux%2Farm64-informational)](https://hub.docker.com/r/sinfallas/base-flutter)
+[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+[![QA-11X Rule Zero](https://img.shields.io/badge/QA--11X-Non--Root%20%7C%20Offline--Ready-0db7ed)](https://github.com/tecno-consultores/qa-11x)
 
-Environment designed to be used in CI/CD flows to compile modern Android APKs or App Bundles, and automate releases to Google Play Store using Fastlane.
+## 1. Purpose and Technical Summary
 
-## 🛠️ Stack & Versions
+This repository maintains two complementary Flutter Docker images:
 
-* **OS:** Ubuntu 26.04
-* **Java:** OpenJDK 21 (LTS)
-* **Gradle:** 9.7.1 (System) & 9.3.1 (Pre-cached Flutter Wrapper)
-* **Android SDK:** API 36 (Build Tools 36.0.0)
-* **Android NDK:** 28.2.13676358 & CMake 3.22.1
-* **Flutter:** 3.47.9 (Stable Channel)
-* **Publishing:** Ruby + Fastlane (Included)
+1. **`sinfallas/flutter-builder`** ([`Dockerfile`](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile)): Android APK/AAB release builder with OpenJDK 21, Android SDK 36, NDK 28, Gradle 9, Flutter, and Ruby Fastlane for Google Play publishing (`linux/amd64`).
+2. **`sinfallas/base-flutter`** ([`Dockerfile-base`](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile-base)): Lightweight, headless, non-root (`10001:10001`), multi-architecture (`linux/amd64`, `linux/arm64`) **QA-11X Rule Zero** runner engineered for offline `--network none --read-only` unit/widget testing, coverage, and mutation testing.
 
-## 🚀 Usage (Docker Compose)
+## 2. Supported Tags and Architectures
 
-This image is built to act as an ephemeral CI/CD runner. It supports Docker Compose profiles to separate standard APK builds from Production App Bundle generation and Google Play publishing.
+| Image | Tags | Base OS & Flutter | Architectures | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `sinfallas/base-flutter` | `latest`, `stable`, `3.50` | Debian `trixie-slim` + Flutter `3.50.1` (`USER 10001:10001`) | `linux/amd64`, `linux/arm64` | Headless air-gapped QA-11X test/coverage/mutation runner |
+| `sinfallas/flutter-builder` | `latest` | Ubuntu `26.04` + Flutter `3.47.9` + Android SDK `36` + Fastlane | `linux/amd64` | Android APK / AAB release builds and Google Play publishing |
 
-### 1. Project Structure
-Place your Flutter project inside a folder (e.g., `codigo_flutter`) in the same directory as your `docker-compose.yml` and `.env` file:
-```text
-.
-├── docker-compose.yml
-├── .env
-└── codigo_flutter/
-    ├── pubspec.yaml
-    ├── lib/
-    ├── android/
-    │   └── fastlane/  <-- (Required for Play Store deployment)
-    └── ...
-```
+## 3. Preinstalled Toolchains
 
-### 2. Environment Variables (.env)
-Create a `.env` file to manage the container setup and inject secure credentials for the production build:
-```env
-hostname=flutter_ci_runner
-pull_policy=always
-GRADLE_OPTS=-Xmx2048m -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.caching=true
+### `sinfallas/base-flutter` (`Dockerfile-base`, Non-Root QA-11X)
+* **SDK & Test Engine:** Flutter `3.50.1` (SHA-256 verified tarball on `amd64`, commit-SHA pinned `ae9b586f34a8443573f82ef57c3bf914a908cbf7` on `arm64`), `flutter_tester` and `sky_engine` pre-cached (`--universal --linux`).
+* **QA & FFI Libraries:** `dart format`, `dart analyze`, `flutter test --no-pub --coverage`, `lcov`, `libsqlite3-0`, `libsqlite3-dev`, and pre-activated `mutation_test` (`/usr/local/bin/mutation_test`, preserving caller `PUB_CACHE=/pub-cache`).
+* **SBOM (`pubspec.lock`):** Generated directly with Aqua Trivy (`trivy fs --format cyclonedx --output bom.json .`).
 
-# Required for 'pro' profile (Google Play Publishing)
-PLAY_STORE_JSON_PATH="/path/to/your/secrets/google-play.json"
-PACKAGE_NAME="com.tu.empresa.app"
-KEYSTORE_PASSWORD="your_keystore_password"
-KEY_ALIAS="your_key_alias"
-KEY_PASSWORD="your_key_password"
-```
+### `sinfallas/flutter-builder` (`Dockerfile`, Android Release Builder)
+* **OS & SDKs:** Ubuntu `26.04`, OpenJDK `21`, Gradle `9.7.1` (+ wrapper `9.3.1`), Android SDK API `36` (Build Tools `36.0.0`), NDK `28.2.13676358`, CMake `3.22.1`, Flutter `3.47.9`, Ruby + Fastlane.
 
-### 3. docker-compose.yml
-Use the following configuration leveraging profiles (`dev`, `pre`, `pro`):
+## 4. Environment Variables, Permissions, and HEALTHCHECK (`base-flutter`)
 
-```yaml
-services:
-  build-apk:
-    image: sinfallas/flutter-builder:latest
-    profiles: ["dev", "pre"]
-    container_name: ${hostname:-flutter_ci_runner}
-    hostname: ${hostname:-flutter_ci_runner}
-    pull_policy: ${pull_policy:-always}
-    volumes:
-      - ./codigo_flutter:/app
-      - gradle-cache:/root/.gradle
-      - pub-cache:/root/.pub-cache
-      - android-sdk-cache:/usr/local/android-sdk
-    working_dir: /app
-    environment:
-      - GRADLE_OPTS=${GRADLE_OPTS:--Xmx2048m -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.caching=true}
-    command: bash -c "flutter pub get && flutter build apk --release -v"
+| Setting | Default Value | Description |
+| :--- | :--- | :--- |
+| `USER` | `10001:10001` (`appuser`) | Non-root runtime compatible with `-u "$(id -u):$(id -g)"` |
+| `HOME` | `/tmp` | Writable home under `--read-only` root filesystem |
+| `FLUTTER_ROOT` | `/opt/flutter` | Pre-cached read-only SDK with `/opt/flutter/bin/cache/lockfile -> /tmp/flutter.lockfile` |
+| `PUB_CACHE` | `/pub-cache` | Mountable `:ro` offline pub cache (preserved by `mutation_test`) |
+| `FLUTTER_SUPPRESS_ANALYTICS` | `true` | Disables telemetry by default |
+| `HEALTHCHECK` | `dart --version` and `test -x /opt/flutter/bin/flutter` | Interval `30s`, timeout `10s`, retries `3` |
 
-  build-publish-aab:
-    image: sinfallas/flutter-builder:latest
-    profiles: ["pro"]
-    container_name: ${hostname:-flutter_ci_runner}
-    hostname: ${hostname:-flutter_ci_runner}
-    pull_policy: ${pull_policy:-always}
-    volumes:
-      - ./codigo_flutter:/app
-      - gradle-cache:/root/.gradle
-      - pub-cache:/root/.pub-cache
-      - android-sdk-cache:/usr/local/android-sdk
-      - ${PLAY_STORE_JSON_PATH:-/tmp/secrets/google-play.json}:/secrets/play_store_key.json:ro
-    working_dir: /app
-    environment:
-      - GRADLE_OPTS=${GRADLE_OPTS:--Xmx2048m -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.caching=true}
-      - KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD:-}
-      - KEY_ALIAS=${KEY_ALIAS:-}
-      - KEY_PASSWORD=${KEY_PASSWORD:-}
-      - PACKAGE_NAME=${PACKAGE_NAME:-}
-    command: >
-      bash -c "flutter pub get && 
-      flutter build appbundle --release -v && 
-      cd android && 
-      fastlane supply --track production --aab ../build/app/outputs/bundle/release/app-release.aab --json_key /secrets/play_store_key.json --package_name $$PACKAGE_NAME"
+## 5. Quickstart (`base-flutter` Offline QA & `flutter-builder` APK/AAB)
 
-volumes:
-  gradle-cache:
-  pub-cache:
-  android-sdk-cache:
-```
-
-### 4. Trigger the Build
-
-**For Development / Pre-release (Builds APK):**
-```bash
-docker compose --profile dev up --abort-on-container-exit
-docker compose --profile dev down
-```
-*Artifact location:* `./codigo_flutter/build/app/outputs/flutter-apk/app-release.apk`
-
-**For Production (Builds AAB & Publishes to Play Store):**
-*Ensure your `.env` variables are correctly set or exported in your CI runner before executing.*
-```bash
-docker compose --profile pro up --abort-on-container-exit
-docker compose --profile pro down
-```
-
-## 🏗️ Building the Image (Maintainers)
-
-To rebuild and push this image to Docker Hub, use the provided `build-image` script. The script uses Docker Buildx to compile strictly for `linux/amd64` (to maintain Android SDK binary compatibility) and performs an aggressive system prune afterwards to keep the build node clean.
+### Headless Non-Root Air-Gapped QA (`sinfallas/base-flutter`)
 
 ```bash
-chmod +x build-image
-./build-image
-```
-
-
----
-
-## 🧪 Headless Non-Root QA Image (`sinfallas/base-flutter` via `Dockerfile-base`)
-
-In addition to the Android APK/AAB builder (`Dockerfile`), this repository provides [`Dockerfile-base`](Dockerfile-base) for building the lightweight, headless, multi-architecture (`linux/amd64` + `linux/arm64`) **QA-11X Rule Zero** image `sinfallas/base-flutter` (`:3.50`, `:stable`, `:latest`, licensed `GPL-2.0-only`).
-
-### Stack & Offline Guarantees (`Dockerfile-base`)
-* **Base:** `debian:trixie-slim` with default non-root user `10001:10001` (`appuser`), `HOME=/tmp`, `FLUTTER_ROOT=/opt/flutter`, `PUB_CACHE=/pub-cache`.
-* **Flutter / Dart:** Flutter `3.50.1` (`stable`), `flutter_tester` and `sky_engine` pre-cached (`--universal --linux`), and `/opt/flutter/bin/cache/lockfile -> /tmp/flutter.lockfile` for `--read-only` root filesystems.
-* **QA Tooling:** `dart format`, `dart analyze`, `flutter test --no-pub --coverage`, `lcov`, `libsqlite3-0` / `libsqlite3-dev` (FFI offline tests; with `sqlite3 ^3.x`, set `hooks.user_defines.sqlite3.source: system` in `pubspec.yaml` to bind the pre-installed system `libsqlite3.so` offline), and pre-activated `mutation_test` (`/usr/local/bin/mutation_test`).
-* **SBOM (`pubspec.lock`):** Generate CycloneDX SBOM directly via Aqua Trivy (`trivy fs --format cyclonedx --output bom.json .`) without proprietary/non-existent Dart SBOM binaries.
-
-### Local Build & Offline Verification (`example-base/`)
-
-```bash
-# Build headless QA image locally
-DOCKER_BUILDKIT=1 docker build \
-  --build-arg "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
-  -f Dockerfile-base \
-  -t sinfallas/base-flutter:3.50 \
-  -t sinfallas/base-flutter:stable \
-  -t sinfallas/base-flutter:latest .
-
 # 1. Warm-up pub cache (online)
 docker run --rm --restart=no \
   -u "$(id -u):$(id -g)" \
@@ -159,7 +57,7 @@ docker run --rm --restart=no \
   sinfallas/base-flutter:latest \
   flutter pub get
 
-# 2. Air-gapped & read-only QA execution (--network none --read-only)
+# 2. Air-gapped read-only QA execution (format, analyze, coverage, lcov, mutation_test)
 docker run --rm --restart=no --network none --read-only \
   --tmpfs /tmp:rw,exec,nosuid,nodev \
   -u "$(id -u):$(id -g)" \
@@ -169,7 +67,57 @@ docker run --rm --restart=no --network none --read-only \
   -v "${HOME}/.cache/qa-11x-pub:/pub-cache:ro" \
   -w /workspace \
   sinfallas/base-flutter:latest \
-  bash -euo pipefail -c "dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos --fatal-warnings && flutter test --no-pub --coverage && lcov --summary coverage/lcov.info"
+  bash -euo pipefail -c "
+    dart format --output=none --set-exit-if-changed .
+    dart analyze --fatal-infos --fatal-warnings
+    flutter test --no-pub --coverage
+    lcov --summary coverage/lcov.info
+    mutation_test --help >/dev/null
+  "
 ```
 
-Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+### Android APK / AAB Release Builder (`sinfallas/flutter-builder`)
+
+```bash
+docker compose --profile dev up --abort-on-container-exit
+docker compose --profile dev down
+```
+
+## 6. Local Build, Validation (`example-base/`), and Trivy Audit
+
+* **Headless QA image (`sinfallas/base-flutter`):** orchestrated via `docker-bake.hcl` (`validate-base`, `validate-base-arm64`, `release-base`) and `./build-base.sh` using the certified `example-base/` fixture:
+
+```bash
+# Preview resolved Bake plan and audit Dockerfile-base IaC
+./build-base.sh --print
+./build-base.sh --check
+
+# Build locally, validate example-base/ + mutation_test + negative dart analyze + Trivy
+./build-base.sh --local
+
+# Verify linux/arm64 build and example-base/ execution
+./build-base.sh --arm64-check
+
+# Run pinned Trivy vulnerability scan directly
+docker run --rm --restart=no \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -v qa11x_trivy_cache:/root/.cache/trivy \
+  aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+  image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 sinfallas/base-flutter:latest
+```
+
+* **Android release builder (`sinfallas/flutter-builder`):**
+
+```bash
+chmod +x build.sh
+./build.sh
+```
+
+## 7. Source Code, Support, Author, and License
+
+* **GitHub Repository:** [https://github.com/tecno-consultores/flutter-builder](https://github.com/tecno-consultores/flutter-builder)
+* **Docker Hub (`base-flutter`):** [https://hub.docker.com/r/sinfallas/base-flutter](https://hub.docker.com/r/sinfallas/base-flutter)
+* **Docker Hub (`flutter-builder`):** [https://hub.docker.com/r/sinfallas/flutter-builder](https://hub.docker.com/r/sinfallas/flutter-builder)
+* **QA-11X Blueprints:** [https://github.com/tecno-consultores/qa-11x](https://github.com/tecno-consultores/qa-11x)
+* **Author:** Copyright (C) 2026 Jesus Palencia `<sinfallas@gmail.com>` (Creado en Tecno Consultores)
+* **License:** [GNU General Public License v2.0 only (GPL-2.0-only)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)

@@ -8,6 +8,7 @@ SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 ARG TARGETARCH
 ARG FLUTTER_VERSION="3.50.1"
 ARG FLUTTER_AMD64_SHA256="4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678"
+ARG FLUTTER_GIT_SHA="ae9b586f34a8443573f82ef57c3bf914a908cbf7"
 ARG MUTATION_TEST_VERSION="1.8.1"
 
 ENV HOME="/tmp" \
@@ -34,7 +35,8 @@ RUN mkdir -p /opt /opt/pub-cache /pub-cache /tmp/flutter-dl \
          && printf '%s  %s\n' "${FLUTTER_AMD64_SHA256}" "/tmp/flutter-dl/flutter.tar.xz" | sha256sum -c - \
          && tar -xJf /tmp/flutter-dl/flutter.tar.xz -C /opt; \
        elif [[ "${TARGETARCH}" == "arm64" ]]; then \
-         git clone --depth 1 --branch "${FLUTTER_VERSION}" https://github.com/flutter/flutter.git /opt/flutter; \
+         git clone --depth 1 --branch "${FLUTTER_VERSION}" https://github.com/flutter/flutter.git /opt/flutter \
+         && [[ "$(git -C /opt/flutter rev-parse HEAD)" == "${FLUTTER_GIT_SHA}" ]]; \
        else \
          printf 'Unsupported TARGETARCH: %s\n' "${TARGETARCH}" >&2; \
          exit 1; \
@@ -44,7 +46,7 @@ RUN mkdir -p /opt /opt/pub-cache /pub-cache /tmp/flutter-dl \
     && HOME=/root PUB_CACHE=/opt/pub-cache flutter config --no-analytics --no-cli-animations \
     && HOME=/root PUB_CACHE=/opt/pub-cache flutter precache --universal --linux \
     && HOME=/root PUB_CACHE=/opt/pub-cache dart pub global activate mutation_test "${MUTATION_TEST_VERSION}" \
-    && printf '#!/usr/bin/env bash\nset -euo pipefail\nPUB_CACHE="/opt/pub-cache" exec /opt/pub-cache/bin/mutation_test "$@"\n' > /usr/local/bin/mutation_test \
+    && printf '#!/usr/bin/env bash\nset -euo pipefail\nsnap="$(find /opt/pub-cache/global_packages/mutation_test/bin -maxdepth 1 -name '\''mutation_test.dart-*.snapshot'\'' | head -n 1)"\nif [[ -n "${snap}" ]]; then\n  exec /opt/flutter/bin/cache/dart-sdk/bin/dart "${snap}" "$@"\nfi\nexec /opt/pub-cache/bin/mutation_test "$@"\n' > /usr/local/bin/mutation_test \
     && chmod 0755 /usr/local/bin/mutation_test \
     && rm -f /opt/flutter/bin/cache/lockfile /opt/flutter/bin/cache/flutter_version_check.stamp \
     && ln -s /tmp/flutter.lockfile /opt/flutter/bin/cache/lockfile \
@@ -62,12 +64,14 @@ RUN mkdir -p /opt /opt/pub-cache /pub-cache /tmp/flutter-dl \
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD dart --version >/dev/null 2>&1 && test -x /opt/flutter/bin/flutter || exit 1
 
-ARG BUILD_DATE
+ARG BUILD_DATE=""
 LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)" \
       org.opencontainers.image.title="sinfallas/base-flutter" \
-      org.opencontainers.image.description="Hardened non-root headless multi-arch Flutter 3.50.1 QA-11X v3.0 runner with flutter_tester, sqlite3 FFI, lcov and mutation_test" \
-      org.opencontainers.image.source="https://hub.docker.com/r/sinfallas/base-flutter" \
+      org.opencontainers.image.description="Hardened non-root headless multi-arch Flutter ${FLUTTER_VERSION} QA-11X v3.0 runner with flutter_tester, sqlite3 FFI, lcov and mutation_test" \
+      org.opencontainers.image.source="https://github.com/tecno-consultores/flutter-builder" \
+      org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/base-flutter" \
       org.opencontainers.image.licenses="GPL-2.0-only" \
+      org.opencontainers.image.version="${FLUTTER_VERSION}" \
       org.opencontainers.image.created="${BUILD_DATE}"
 
 USER 10001:10001
