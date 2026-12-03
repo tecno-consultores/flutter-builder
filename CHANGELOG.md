@@ -4,7 +4,18 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/), y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased] - 2026-11-04
+## [Unreleased] - 2026-12-03
+
+### 🚀 Añadido y Mejorado (Added & Changed)
+* **Nueva Imagen No-Root de Depuración USB Android (`Dockerfile-debug` → `sinfallas/flutter-debug`):**
+  * Creada `Dockerfile-debug` (`linux/amd64`, `USER 10001:10001`) derivada de `sinfallas/base-flutter:3.50`, incorporando OpenJDK `21` headless (`JAVA_HOME`), Android Command-Line Tools `17093898` (verificado por SHA-256), `platform-tools` (`adb`), `platforms;android-36`, `build-tools;36.0.0`, `ndk;28.2.13676358`, `cmake;3.22.1`, `usbutils` (`lsusb`), licencias Android preaceptadas, `flutter precache --android`, `GRADLE_OPTS` antithrashing y puntos de caché escribibles (`/gradle-cache`, `/pub-cache`, `/tmp/.android` en modo `1777`).
+  * Purgados artefactos no utilizados (`lint-psi`/`bin/lint` y `setuptools`/`pip` embebidos en el Python interno del NDK), logrando `0` vulnerabilidades `HIGH`/`CRITICAL` en Trivy image y `0` misconfigurations en Trivy config.
+* **Soporte de Depuración USB en Docker Compose (`docker-compose.yml`, `env.example`):**
+  * Añadidos los perfiles `debug-usb` (servidor ADB en host + `network_mode: host`, recomendado) y `debug-usb-direct` (passthrough directo `/dev/bus/usb` con `device_cgroup_rules: ["c 189:* rmw"]` y grupo `plugdev`, sin `--privileged`), ambos no-root con `cap_drop: [ALL]` y `no-new-privileges:true`, y variables de entorno correspondientes en `env.example`.
+* **Automatización de Build y Certificación (`docker-bake.hcl`, `build-debug.sh`):**
+  * Añadidos los targets `validate-debug` y `release-debug` en `docker-bake.hcl` y creado el script `./build-debug.sh` (`--print`, `--check`, `--validate-only`, `--local`) con validación Compose, `adbkey`, `flutter doctor -v` y auditoría Trivy.
+* **Documentación Multi-Imagen y Docker Hub (`README.md`, `README-base.md`, `README-debug.md`, `README-builder.md`):**
+  * Creados los README dedicados para Docker Hub por imagen (`README-base.md`, `README-debug.md`, `README-builder.md`) y actualizado el `README.md` principal con la matriz completa, flujos y comandos de las tres imágenes.
 
 ### 🐛 Corregido (Fixed)
 * **Resolución de Bloqueos de Compilación (`Swap Thrashing` y Descargas Silenciosas en Segundo Plano):**

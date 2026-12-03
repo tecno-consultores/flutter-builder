@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+
+ARG BASE_IMAGE="sinfallas/base-flutter:3.50"
+FROM ${BASE_IMAGE}
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ARG FLUTTER_VERSION="3.50.1"
+ARG JAVA_VERSION="21"
+ARG ANDROID_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip"
+ARG ANDROID_TOOLS_SHA256="c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3"
+ARG ANDROID_VERSION="36"
+ARG ANDROID_BUILD_TOOLS_VERSION="36.0.0"
+ARG ANDROID_NDK_VERSION="28.2.13676358"
+ARG CMAKE_VERSION="3.22.1"
+
+ENV JAVA_HOME="/usr/lib/jvm/java-21-openjdk-amd64" \
+    ANDROID_SDK_ROOT="/opt/android-sdk" \
+    ANDROID_HOME="/opt/android-sdk" \
+    ANDROID_USER_HOME="/tmp/.android" \
+    GRADLE_USER_HOME="/gradle-cache" \
+    GRADLE_OPTS="-Xmx2048m -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.caching=true" \
+    PATH="/usr/lib/jvm/java-21-openjdk-amd64/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:/opt/pub-cache/bin:/usr/local/bin:$PATH"
+
+USER 0:0
+
+RUN DEBIAN_FRONTEND=noninteractive apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y dist-upgrade \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y install --no-install-recommends --no-install-suggests \
+        "openjdk-${JAVA_VERSION}-jdk-headless" usbutils \
+    && apt-get clean \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache /tmp/*
+
+RUN mkdir -p "${ANDROID_SDK_ROOT}/cmdline-tools" /tmp/android-dl /tmp/android-build-home /gradle-cache \
+    && curl -fsSL "${ANDROID_TOOLS_URL}" -o /tmp/android-dl/cmdline-tools.zip \
+    && printf '%s  %s\n' "${ANDROID_TOOLS_SHA256}" "/tmp/android-dl/cmdline-tools.zip" | sha256sum -c - \
+    && unzip -q /tmp/android-dl/cmdline-tools.zip -d /tmp/android-dl/extracted \
+    && mv /tmp/android-dl/extracted/cmdline-tools "${ANDROID_SDK_ROOT}/cmdline-tools/latest" \
+    && rm -rf /tmp/android-dl \
+    && touch /tmp/android-build-home/repositories.cfg \
+    && (yes || true) | ANDROID_USER_HOME=/tmp/android-build-home sdkmanager --sdk_root="${ANDROID_SDK_ROOT}" --licenses >/dev/null \
+    && ANDROID_USER_HOME=/tmp/android-build-home sdkmanager --sdk_root="${ANDROID_SDK_ROOT}" \
+        "platform-tools" \
+        "build-tools;${ANDROID_BUILD_TOOLS_VERSION}" \
+        "platforms;android-${ANDROID_VERSION}" \
+        "ndk;${ANDROID_NDK_VERSION}" \
+        "cmake;${CMAKE_VERSION}" \
+    && rm -rf \
+        "${ANDROID_SDK_ROOT}/cmdline-tools/latest/lib/external/lint-psi" \
+        "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/lint" \
+        "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/setuptools"* \
+        "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/pkg_resources"* \
+        "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/pip"* \
+        "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/_distutils_hack" \
+        "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/distutils-precedence.pth" \
+    && HOME=/tmp PUB_CACHE=/opt/pub-cache flutter precache --android \
+    && chown -R root:root "${ANDROID_SDK_ROOT}" /opt/flutter /opt/pub-cache \
+    && chmod -R a+rX "${ANDROID_SDK_ROOT}" /opt/flutter /opt/pub-cache \
+    && rm -rf /root/.cache /root/.config /root/.dart-tool /root/.flutter* /tmp/android-build-home \
+    && find /tmp -mindepth 1 -delete \
+    && mkdir -p /tmp/.android \
+    && chown -R 10001:10001 /tmp/.android /gradle-cache /workspace /pub-cache \
+    && chmod 1777 /tmp/.android /gradle-cache /pub-cache
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD dart --version >/dev/null 2>&1 && adb version >/dev/null 2>&1 && java -version >/dev/null 2>&1 && test -x /opt/flutter/bin/flutter || exit 1
+
+ARG BUILD_DATE=""
+LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)" \
+      org.opencontainers.image.title="sinfallas/flutter-debug" \
+      org.opencontainers.image.description="Non-root Android USB debug Flutter ${FLUTTER_VERSION} container with OpenJDK ${JAVA_VERSION}, Android SDK ${ANDROID_VERSION}, NDK ${ANDROID_NDK_VERSION}, and ADB" \
+      org.opencontainers.image.source="https://github.com/tecno-consultores/flutter-builder" \
+      org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/flutter-debug" \
+      org.opencontainers.image.licenses="GPL-2.0-only" \
+      org.opencontainers.image.version="${FLUTTER_VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}"
+
+USER 10001:10001
+CMD ["/bin/bash"]

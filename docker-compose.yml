@@ -41,7 +41,101 @@ services:
       - FASTLANE_CMD=${FASTLANE_CMD:-cd android && fastlane supply --track production --aab ../build/app/outputs/bundle/release/app-release.aab --json_key /secrets/play_store_key.json --package_name $$PACKAGE_NAME}
     command: ["bash", "-c", "eval \"$$AAB_BUILD_CMD\" && eval \"$$FASTLANE_CMD\""]
 
+  # Recommended USB debug mode: connects to the host ADB server (127.0.0.1:5037)
+  # Prerequisite on host: adb start-server && adb devices
+  debug-usb:
+    image: sinfallas/flutter-debug:latest
+    profiles: ["debug-usb"]
+    container_name: ${DEBUG_CONTAINER_NAME:-flutter_debug_usb}
+    pull_policy: ${DEBUG_PULL_POLICY:-missing}
+    network_mode: host
+    user: "${HOST_UID:-10001}:${HOST_GID:-10001}"
+    stdin_open: true
+    tty: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ${FLUTTER_APP_DIR:-./codigo_flutter}:/workspace
+      - debug-gradle-cache:/gradle-cache
+      - debug-pub-cache:/pub-cache
+      - debug-android-home:/tmp/.android
+    working_dir: /workspace
+    environment:
+      - HOME=/tmp
+      - PUB_CACHE=/pub-cache
+      - GRADLE_USER_HOME=/gradle-cache
+      - ANDROID_USER_HOME=/tmp/.android
+      - GRADLE_OPTS=${GRADLE_OPTS:--Xmx2048m -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.caching=true}
+      - FLUTTER_RUN_ARGS=${FLUTTER_RUN_ARGS:-}
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        flutter pub get
+        flutter devices
+        if [[ -n "$${FLUTTER_RUN_ARGS:-}" ]]; then
+          read -r -a extra_args <<< "$${FLUTTER_RUN_ARGS}"
+          exec flutter run "$${extra_args[@]}"
+        fi
+        exec flutter run
+
+  # Direct USB passthrough mode (no host ADB server required, without --privileged)
+  # Prerequisite on host: adb kill-server (avoid USB claim conflict) + udev rules (plugdev)
+  debug-usb-direct:
+    image: sinfallas/flutter-debug:latest
+    profiles: ["debug-usb-direct"]
+    container_name: ${DEBUG_DIRECT_CONTAINER_NAME:-flutter_debug_usb_direct}
+    pull_policy: ${DEBUG_PULL_POLICY:-missing}
+    network_mode: host
+    user: "${HOST_UID:-10001}:${HOST_GID:-10001}"
+    group_add:
+      - "${PLUGDEV_GID:-46}"
+    stdin_open: true
+    tty: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    device_cgroup_rules:
+      - "c 189:* rmw"
+    volumes:
+      - ${FLUTTER_APP_DIR:-./codigo_flutter}:/workspace
+      - /dev/bus/usb:/dev/bus/usb
+      - debug-gradle-cache:/gradle-cache
+      - debug-pub-cache:/pub-cache
+      - debug-android-home:/tmp/.android
+    working_dir: /workspace
+    environment:
+      - HOME=/tmp
+      - PUB_CACHE=/pub-cache
+      - GRADLE_USER_HOME=/gradle-cache
+      - ANDROID_USER_HOME=/tmp/.android
+      - GRADLE_OPTS=${GRADLE_OPTS:--Xmx2048m -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.caching=true}
+      - FLUTTER_RUN_ARGS=${FLUTTER_RUN_ARGS:-}
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        flutter pub get
+        adb start-server
+        adb devices
+        flutter devices
+        if [[ -n "$${FLUTTER_RUN_ARGS:-}" ]]; then
+          read -r -a extra_args <<< "$${FLUTTER_RUN_ARGS}"
+          exec flutter run "$${extra_args[@]}"
+        fi
+        exec flutter run
+
 volumes:
   gradle-cache:
   pub-cache:
   android-sdk-cache:
+  debug-gradle-cache:
+  debug-pub-cache:
+  debug-android-home:

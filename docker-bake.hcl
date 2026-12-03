@@ -2,6 +2,14 @@ variable "BASE_IMAGE_NAME" {
   default = "sinfallas/base-flutter"
 }
 
+variable "DEBUG_IMAGE_NAME" {
+  default = "sinfallas/flutter-debug"
+}
+
+variable "DEBUG_BASE_IMAGE" {
+  default = "sinfallas/base-flutter:3.50"
+}
+
 variable "BUILDER_IMAGE_NAME" {
   default = "sinfallas/flutter-builder"
 }
@@ -56,6 +64,32 @@ target "release-base" {
     "${BASE_IMAGE_NAME}:${FLUTTER_MINOR}",
     "${BASE_IMAGE_NAME}:stable",
     "${BASE_IMAGE_NAME}:latest",
+  ]
+}
+
+target "_debug_common" {
+  context    = "."
+  dockerfile = "Dockerfile-debug"
+  pull       = true
+  platforms  = ["linux/amd64"]
+  args = {
+    BASE_IMAGE = DEBUG_BASE_IMAGE
+    BUILD_DATE = BUILD_DATE != "" ? BUILD_DATE : timestamp()
+  }
+}
+
+target "validate-debug" {
+  inherits = ["_debug_common"]
+  tags     = ["${DEBUG_IMAGE_NAME}:validate-${FLUTTER_MINOR}"]
+  output   = ["type=docker,compression=uncompressed"]
+}
+
+target "release-debug" {
+  inherits = ["_debug_common"]
+  tags = [
+    "${DEBUG_IMAGE_NAME}:${FLUTTER_MINOR}",
+    "${DEBUG_IMAGE_NAME}:stable",
+    "${DEBUG_IMAGE_NAME}:latest",
   ]
 }
 
