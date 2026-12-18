@@ -13,6 +13,8 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
   * Actualizados `README.md`, `README-base.md`, `README-debug.md` y `README-builder.md` con las nuevas versiones y hashes.
 
 ### 🐛 Corregido (Fixed)
+* **Resolución de 6 CVEs `HIGH` de Go `1.27.3` en `Dockerfile` (`ubuntu:26.04`):**
+  * Eliminado el binario no utilizado `/usr/bin/pebble` (y `/var/lib/pebble`) embebido en `ubuntu:26.04` (`CVE-2026-97044`, `97047`, `97048`, `97049`, `97050`, `97053`).
 * **Orquestación Multi-Arch y Etiquetas en `build.sh`:**
   * Reemplazada la compilación directa `amd64`-only en `build.sh` por la delegación ordenada a `./build-base.sh` (`sinfallas/base-flutter` multi-arch `:3.50`, `:stable`, `:latest`), `./build-debug.sh` (`sinfallas/flutter-debug` `:3.50`, `:stable`, `:latest`) y el target `release-builder` de `docker-bake.hcl` (`sinfallas/flutter-builder:latest`), evitando que los tags `:3.50` y `:stable` queden desactualizados.
 

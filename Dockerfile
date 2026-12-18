@@ -45,7 +45,7 @@ RUN rm -f /etc/dpkg/dpkg.cfg.d/excludes \
         libpulse0 libxcomposite1 libgl1 \
     && apt-get clean \
     && apt-get -y autoremove --purge \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/* /usr/share/man/* /usr/share/doc/*
+    && rm -rf /usr/bin/pebble /var/lib/pebble /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/* /usr/share/man/* /usr/share/doc/*
 
 # fastlane
 RUN gem install fastlane -NV
