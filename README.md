@@ -38,7 +38,7 @@ This repository maintains three complementary Flutter Docker images covering the
 * **Runtime Guardrails:** Pre-sized `GRADLE_OPTS` (`-Xmx2048m`, `daemon=false`, `workers.max=2`) and writable `1777` cache mount points (`/gradle-cache`, `/pub-cache`, `/tmp/.android`) compatible with both `10001:10001` and `-u "$(id -u):$(id -g)"`.
 
 ### `sinfallas/flutter-builder` (`Dockerfile`, Android Release Builder)
-* **OS & SDKs:** Ubuntu `26.04`, OpenJDK `21`, Gradle `9.9.4` (+ pre-warmed wrapper `9.3.1`), Android SDK API `36` (`build-tools;36.0.0`), NDK `28.2.13676358`, CMake `3.22.1`, Flutter `3.50.3`, Ruby + Fastlane, `awscli`, `aria2`, `pixz`.
+* **OS & SDKs:** Ubuntu `26.04`, OpenJDK `21`, SHA-256 verified Gradle `9.9.4`, Android Command-Line Tools `17093898` + SDK API `36` (`build-tools;36.0.0`), NDK `28.2.13676358`, CMake `3.22.1`, SHA-256 verified Flutter `3.50.3` (+ dynamic Gradle wrapper warmup), Ruby + Fastlane, `awscli`, `aria2`, `pixz`.
 
 ## 4. Environment Variables, Permissions, and HEALTHCHECK (`base-flutter` & `flutter-debug`)
 

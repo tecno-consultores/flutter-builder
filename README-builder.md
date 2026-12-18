@@ -20,9 +20,9 @@
 
 ## Preinstalled Toolchain
 
-* **Java & Gradle:** OpenJDK `21` LTS (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`), Gradle `9.9.4` (`GRADLE_HOME=/opt/gradle`), and pre-warmed Gradle Wrapper `9.3.1` inside `GRADLE_USER_HOME=/root/.gradle`.
+* **Java & Gradle:** OpenJDK `21` LTS (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`), SHA-256 verified Gradle `9.9.4` (`GRADLE_HOME=/opt/gradle`), and pre-warmed Flutter Gradle Wrapper inside `GRADLE_USER_HOME=/root/.gradle`.
 * **Android SDK (`ANDROID_SDK_ROOT=/usr/local/android-sdk`):**
-  * Android Command-Line Tools `15859902` (all licenses pre-accepted)
+  * SHA-256 verified Android Command-Line Tools `17093898` (all licenses pre-accepted)
   * `platform-tools` (`adb`), `platforms;android-36`, `build-tools;36.0.0`
   * `ndk;28.2.13676358`, `cmake;3.22.1`
 * **Flutter:** Flutter `3.50.3` (`stable` channel) with `flutter precache --android` and Gradle plugin warmup completed during image build.

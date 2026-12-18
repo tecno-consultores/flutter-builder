@@ -9,6 +9,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### 🚀 Añadido y Mejorado (Added & Changed)
 * **Actualización de Flutter `3.50.3` y Gradle `9.9.4`:**
   * Actualizado `FLUTTER_VERSION` a `3.50.3` (Dart `3.14.3`) en `Dockerfile-base` (con nuevos `FLUTTER_AMD64_SHA256` y `FLUTTER_GIT_SHA`), `Dockerfile-debug` y `Dockerfile` (junto con `GRADLE_VERSION="9.9.4"`).
+  * Endurecido `Dockerfile` (`sinfallas/flutter-builder`): verificación SHA-256 para Gradle `9.9.4`, Android Command-Line Tools `17093898` y Flutter `3.50.3`, eliminado `GIT_SSH_COMMAND` con `StrictHostKeyChecking=no`, sustituida la precarga fija de Gradle `9.3.1` por el warmup dinámico de Flutter `3.50.3`, añadido `SHELL ["-o", "pipefail"]`, `HEALTHCHECK` y metadatos OCI completos.
   * Actualizados `README.md`, `README-base.md`, `README-debug.md` y `README-builder.md` con las nuevas versiones y hashes.
 
 ### 🐛 Corregido (Fixed)

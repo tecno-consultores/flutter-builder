@@ -1,17 +1,24 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+
 FROM ubuntu:26.04
-LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)"
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ARG GRADLE_SHA256="b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
+ARG ANDROID_TOOLS_SHA256="c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3"
+ARG FLUTTER_AMD64_SHA256="2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce"
 
 ENV DEBIAN_FRONTEND="noninteractive"
 ENV JAVA_VERSION="21"
 ENV JAVA_HOME="/usr/lib/jvm/java-21-openjdk-amd64"
 ENV TZ="America/Caracas"
-ENV GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no"
 ENV GRADLE_VERSION="9.9.4"
 ENV GRADLE_HOME="/opt/gradle"
 ENV GRADLE_USER_HOME="/root/.gradle"
 ENV GRADLE_OPTS="-Xmx2048m -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.caching=true"
 ENV GRADLE_URL="https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
-ENV ANDROID_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip"
+ENV ANDROID_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip"
 ENV ANDROID_VERSION="36"
 ENV ANDROID_BUILD_TOOLS_VERSION="36.0.0"
 ENV ANDROID_NDK_VERSION="28.2.13676358"
@@ -28,21 +35,72 @@ ENV PATH="$JAVA_HOME/bin:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK
 WORKDIR /app
 
 # dependencias
-RUN rm -f /etc/dpkg/dpkg.cfg.d/excludes && mkdir -p /usr/share/man/man1
-RUN apt-get update -qq && apt-get -o Acquire::Retries=5 -y dist-upgrade && apt-get -o Acquire::Retries=5 -y install --no-install-recommends --no-install-suggests ruby-full rubygems build-essential awscli nano openjdk-$JAVA_VERSION-jdk aria2 pixz curl unzip sed git bash xz-utils libglvnd0 ssh xauth x11-xserver-utils libpulse0 libxcomposite1 libgl1 && apt-get clean && apt-get -y autoremove && rm -rf /var/lib/apt/lists/* /tmp/* /usr/share/man/* /usr/share/doc/*
+RUN rm -f /etc/dpkg/dpkg.cfg.d/excludes \
+    && mkdir -p /usr/share/man/man1 \
+    && apt-get update -qq \
+    && apt-get -o Acquire::Retries=5 -y dist-upgrade \
+    && apt-get -o Acquire::Retries=5 -y install --no-install-recommends --no-install-suggests \
+        ca-certificates ruby-full rubygems build-essential awscli nano "openjdk-${JAVA_VERSION}-jdk" \
+        aria2 pixz curl unzip sed git bash xz-utils libglvnd0 ssh xauth x11-xserver-utils \
+        libpulse0 libxcomposite1 libgl1 \
+    && apt-get clean \
+    && apt-get -y autoremove --purge \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/* /usr/share/man/* /usr/share/doc/*
 
 # fastlane
 RUN gem install fastlane -NV
 
-# gradle
-RUN aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d /app -o gradle.zip "$GRADLE_URL" && unzip -q gradle.zip && mv gradle-${GRADLE_VERSION} $GRADLE_HOME && rm -fv gradle.zip && mkdir -p $GRADLE_USER_HOME && printf "org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=256m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8\norg.gradle.daemon=false\norg.gradle.workers.max=2\norg.gradle.caching=true\n" > $GRADLE_USER_HOME/gradle.properties
+# gradle (SHA-256 verified)
+RUN aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d /app -o gradle.zip "$GRADLE_URL" \
+    && printf '%s  %s\n' "${GRADLE_SHA256}" "/app/gradle.zip" | sha256sum -c - \
+    && unzip -q /app/gradle.zip -d /app \
+    && mv "/app/gradle-${GRADLE_VERSION}" "$GRADLE_HOME" \
+    && rm -fv /app/gradle.zip \
+    && mkdir -p "$GRADLE_USER_HOME" \
+    && printf "org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=256m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8\norg.gradle.daemon=false\norg.gradle.workers.max=2\norg.gradle.caching=true\n" > "$GRADLE_USER_HOME/gradle.properties"
 
-# android sdk
-RUN mkdir -p /root/.android $ANDROID_SDK_ROOT && touch /root/.android/repositories.cfg && aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d /app -o android_tools.zip "$ANDROID_TOOLS_URL" && unzip -qq -d "$ANDROID_SDK_ROOT" android_tools.zip && rm -fv android_tools.zip && mkdir -p $ANDROID_SDK_ROOT/cmdline-tools/latest && mv $ANDROID_SDK_ROOT/cmdline-tools/bin $ANDROID_SDK_ROOT/cmdline-tools/latest/ && mv $ANDROID_SDK_ROOT/cmdline-tools/lib $ANDROID_SDK_ROOT/cmdline-tools/latest/ && yes "y" | sdkmanager --licenses && yes "y" | sdkmanager "platform-tools" "build-tools;$ANDROID_BUILD_TOOLS_VERSION" "platforms;android-$ANDROID_VERSION" "ndk;$ANDROID_NDK_VERSION" "cmake;$CMAKE_VERSION"
+# android sdk (SHA-256 verified)
+RUN mkdir -p /root/.android "$ANDROID_SDK_ROOT/cmdline-tools/latest" \
+    && touch /root/.android/repositories.cfg \
+    && aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d /app -o android_tools.zip "$ANDROID_TOOLS_URL" \
+    && printf '%s  %s\n' "${ANDROID_TOOLS_SHA256}" "/app/android_tools.zip" | sha256sum -c - \
+    && unzip -qq -d /tmp/android-dl /app/android_tools.zip \
+    && rm -fv /app/android_tools.zip \
+    && mv /tmp/android-dl/cmdline-tools/* "$ANDROID_SDK_ROOT/cmdline-tools/latest/" \
+    && rm -rf /tmp/android-dl \
+    && (yes "y" || true) | sdkmanager --licenses >/dev/null \
+    && (yes "y" || true) | sdkmanager \
+        "platform-tools" \
+        "build-tools;$ANDROID_BUILD_TOOLS_VERSION" \
+        "platforms;android-$ANDROID_VERSION" \
+        "ndk;$ANDROID_NDK_VERSION" \
+        "cmake;$CMAKE_VERSION"
 
-# flutter
-RUN aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d /app -o flutter.tar.xz "$FLUTTER_URL" && mkdir -p $FLUTTER_ROOT && tar -I pixz -xf flutter.tar.xz -C /opt/ && rm -fv flutter.tar.xz && git config --global --add safe.directory /opt/flutter && flutter config --no-analytics --jdk-dir=$JAVA_HOME && flutter precache --android && mkdir -p $GRADLE_USER_HOME/wrapper/dists/gradle-9.3.1-all/9ot9r568e8zfvvd4mn8rbu1j0 && aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d $GRADLE_USER_HOME/wrapper/dists/gradle-9.3.1-all/9ot9r568e8zfvvd4mn8rbu1j0 -o gradle-9.3.1-all.zip "https://services.gradle.org/distributions/gradle-9.3.1-all.zip" && flutter create /tmp/warmup && cd /tmp/warmup/android && ./gradlew help --no-daemon && cd /app && rm -rf /tmp/warmup && flutter doctor
+# flutter (SHA-256 verified) + Gradle wrapper warmup using Flutter's current template
+RUN aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d /app -o flutter.tar.xz "$FLUTTER_URL" \
+    && printf '%s  %s\n' "${FLUTTER_AMD64_SHA256}" "/app/flutter.tar.xz" | sha256sum -c - \
+    && mkdir -p "$FLUTTER_ROOT" \
+    && tar -I pixz -xf /app/flutter.tar.xz -C /opt/ \
+    && rm -fv /app/flutter.tar.xz \
+    && git config --global --add safe.directory /opt/flutter \
+    && flutter config --no-analytics --jdk-dir="$JAVA_HOME" \
+    && flutter precache --android \
+    && flutter create /tmp/warmup \
+    && (cd /tmp/warmup/android && ./gradlew help --no-daemon) \
+    && rm -rf /tmp/warmup \
+    && flutter doctor
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD flutter --version >/dev/null 2>&1 && java -version >/dev/null 2>&1 && gradle --version >/dev/null 2>&1 && adb version >/dev/null 2>&1 || exit 1
+
+ARG BUILD_DATE=""
+LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)" \
+      org.opencontainers.image.title="sinfallas/flutter-builder" \
+      org.opencontainers.image.description="Android APK/AAB release builder with Ubuntu 26.04, OpenJDK 21, Gradle 9.9.4, Android SDK 36, Flutter 3.50.3 and Fastlane" \
+      org.opencontainers.image.source="https://github.com/tecno-consultores/flutter-builder" \
+      org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/flutter-builder" \
+      org.opencontainers.image.licenses="GPL-2.0-only" \
+      org.opencontainers.image.version="${FLUTTER_VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}"
 
 CMD ["/bin/bash"]
-ARG BUILD_DATE
-LABEL org.opencontainers.image.created=$BUILD_DATE
