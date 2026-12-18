@@ -6,7 +6,7 @@ FROM ${BASE_IMAGE}
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
-ARG FLUTTER_VERSION="3.50.1"
+ARG FLUTTER_VERSION="3.50.3"
 ARG JAVA_VERSION="21"
 ARG ANDROID_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip"
 ARG ANDROID_TOOLS_SHA256="c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3"

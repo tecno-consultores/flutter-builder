@@ -16,16 +16,16 @@
 
 | Tag | Flutter Version | Base OS | Architecture |
 | :--- | :--- | :--- | :--- |
-| `latest` | `3.47.9` | `ubuntu:26.04` | `linux/amd64` |
+| `latest` | `3.50.3` | `ubuntu:26.04` | `linux/amd64` |
 
 ## Preinstalled Toolchain
 
-* **Java & Gradle:** OpenJDK `21` LTS (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`), Gradle `9.7.1` (`GRADLE_HOME=/opt/gradle`), and pre-warmed Gradle Wrapper `9.3.1` inside `GRADLE_USER_HOME=/root/.gradle`.
+* **Java & Gradle:** OpenJDK `21` LTS (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`), Gradle `9.9.4` (`GRADLE_HOME=/opt/gradle`), and pre-warmed Gradle Wrapper `9.3.1` inside `GRADLE_USER_HOME=/root/.gradle`.
 * **Android SDK (`ANDROID_SDK_ROOT=/usr/local/android-sdk`):**
   * Android Command-Line Tools `15859902` (all licenses pre-accepted)
   * `platform-tools` (`adb`), `platforms;android-36`, `build-tools;36.0.0`
   * `ndk;28.2.13676358`, `cmake;3.22.1`
-* **Flutter:** Flutter `3.47.9` (`stable` channel) with `flutter precache --android` and Gradle plugin warmup completed during image build.
+* **Flutter:** Flutter `3.50.3` (`stable` channel) with `flutter precache --android` and Gradle plugin warmup completed during image build.
 * **Release & Automation Tools:** Ruby + `fastlane`, `awscli`, `build-essential`, `aria2`, `pixz`, `ssh`, `git`.
 * **Memory & Concurrency Guardrails:** Preconfigured `GRADLE_OPTS` and `/root/.gradle/gradle.properties` (`-Xmx2048m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=256m`, `org.gradle.daemon=false`, `org.gradle.workers.max=2`, `org.gradle.caching=true`) to override Flutter template defaults (`-Xmx8G`) and avoid container swap thrashing.
 

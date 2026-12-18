@@ -19,11 +19,11 @@ It is engineered specifically for fast, reproducible, air-gapped (`--network non
 
 | Tag | Flutter Version | Base OS | Architectures |
 | :--- | :--- | :--- | :--- |
-| `latest`, `stable`, `3.50` | `3.50.1` | `debian:trixie-slim` | `linux/amd64`, `linux/arm64` |
+| `latest`, `stable`, `3.50` | `3.50.3` | `debian:trixie-slim` | `linux/amd64`, `linux/arm64` |
 
 ## Preinstalled Toolchain
 
-* **Flutter SDK `3.50.1`:** SHA-256 verified release archive on `linux/amd64` and commit-SHA pinned (`ae9b586f34a8443573f82ef57c3bf914a908cbf7`) on `linux/arm64`, pre-cached with `--universal --linux` (`flutter_tester`, `sky_engine`).
+* **Flutter SDK `3.50.3`:** SHA-256 verified release archive on `linux/amd64` and commit-SHA pinned (`493b58a7f990b9f69491a0116208c713946ece77`) on `linux/arm64`, pre-cached with `--universal --linux` (`flutter_tester`, `sky_engine`).
 * **QA & Static Analysis:** `dart format`, `dart analyze`, `flutter test --no-pub --coverage`, and `lcov`.
 * **Mutation Testing:** Pre-activated `mutation_test` `1.8.1` via `/usr/local/bin/mutation_test` wrapper that preserves the caller's `PUB_CACHE=/pub-cache`.
 * **Native FFI Libraries:** `libsqlite3-0`, `libsqlite3-dev`, `libglu1-mesa`.

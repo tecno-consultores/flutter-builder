@@ -4,7 +4,18 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/), y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased] - 2026-12-03
+## [Unreleased] - 2026-12-18
+
+### 🚀 Añadido y Mejorado (Added & Changed)
+* **Actualización de Flutter `3.50.3` y Gradle `9.9.4`:**
+  * Actualizado `FLUTTER_VERSION` a `3.50.3` (Dart `3.14.3`) en `Dockerfile-base` (con nuevos `FLUTTER_AMD64_SHA256` y `FLUTTER_GIT_SHA`), `Dockerfile-debug` y `Dockerfile` (junto con `GRADLE_VERSION="9.9.4"`).
+  * Actualizados `README.md`, `README-base.md`, `README-debug.md` y `README-builder.md` con las nuevas versiones y hashes.
+
+### 🐛 Corregido (Fixed)
+* **Orquestación Multi-Arch y Etiquetas en `build.sh`:**
+  * Reemplazada la compilación directa `amd64`-only en `build.sh` por la delegación ordenada a `./build-base.sh` (`sinfallas/base-flutter` multi-arch `:3.50`, `:stable`, `:latest`), `./build-debug.sh` (`sinfallas/flutter-debug` `:3.50`, `:stable`, `:latest`) y el target `release-builder` de `docker-bake.hcl` (`sinfallas/flutter-builder:latest`), evitando que los tags `:3.50` y `:stable` queden desactualizados.
+
+## [2026-12-03]
 
 ### 🚀 Añadido y Mejorado (Added & Changed)
 * **Nueva Imagen No-Root de Depuración USB Android (`Dockerfile-debug` → `sinfallas/flutter-debug`):**

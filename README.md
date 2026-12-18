@@ -19,26 +19,26 @@ This repository maintains three complementary Flutter Docker images covering the
 
 | Image | Dockerfile | Docker Hub README | Tags | Base OS & Flutter | Runtime User | Architectures | Primary Purpose |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `sinfallas/base-flutter` | [`Dockerfile-base`](Dockerfile-base) | [`README-base.md`](README-base.md) | `latest`, `stable`, `3.50` | Debian `trixie-slim` + Flutter `3.50.1` | `10001:10001` (non-root) | `linux/amd64`, `linux/arm64` | Headless air-gapped QA-11X test/coverage/mutation runner |
+| `sinfallas/base-flutter` | [`Dockerfile-base`](Dockerfile-base) | [`README-base.md`](README-base.md) | `latest`, `stable`, `3.50` | Debian `trixie-slim` + Flutter `3.50.3` | `10001:10001` (non-root) | `linux/amd64`, `linux/arm64` | Headless air-gapped QA-11X test/coverage/mutation runner |
 | `sinfallas/flutter-debug` | [`Dockerfile-debug`](Dockerfile-debug) | [`README-debug.md`](README-debug.md) | `latest`, `stable`, `3.50` | `sinfallas/base-flutter:3.50` + OpenJDK `21` + Android SDK `36` + ADB | `10001:10001` (non-root) | `linux/amd64` | Interactive USB debug (`flutter run`, Hot Reload, DevTools) on physical Android devices |
-| `sinfallas/flutter-builder` | [`Dockerfile`](Dockerfile) | [`README-builder.md`](README-builder.md) | `latest` | Ubuntu `26.04` + Flutter `3.47.9` + Android SDK `36` + Fastlane | `root` (CI/CD) | `linux/amd64` | Android APK/AAB release builds, obfuscation & Google Play publishing |
+| `sinfallas/flutter-builder` | [`Dockerfile`](Dockerfile) | [`README-builder.md`](README-builder.md) | `latest` | Ubuntu `26.04` + Flutter `3.50.3` + Android SDK `36` + Fastlane | `root` (CI/CD) | `linux/amd64` | Android APK/AAB release builds, obfuscation & Google Play publishing |
 
 > **iOS note:** Linux containers only support compiling and USB debugging for **Android**. Physical iOS debugging requires macOS + Xcode.
 
 ## 3. Preinstalled Toolchains
 
 ### `sinfallas/base-flutter` (`Dockerfile-base`, Non-Root QA-11X)
-* **SDK & Test Engine:** Flutter `3.50.1` (SHA-256 verified tarball on `amd64`, commit-SHA pinned `ae9b586f34a8443573f82ef57c3bf914a908cbf7` on `arm64`), `flutter_tester` and `sky_engine` pre-cached (`--universal --linux`).
+* **SDK & Test Engine:** Flutter `3.50.3` (SHA-256 verified tarball on `amd64`, commit-SHA pinned `493b58a7f990b9f69491a0116208c713946ece77` on `arm64`), `flutter_tester` and `sky_engine` pre-cached (`--universal --linux`).
 * **QA & FFI Libraries:** `dart format`, `dart analyze`, `flutter test --no-pub --coverage`, `lcov`, `libsqlite3-0`, `libsqlite3-dev`, and pre-activated `mutation_test` `1.8.1` (`/usr/local/bin/mutation_test`, preserving caller `PUB_CACHE=/pub-cache`).
 * **SBOM (`pubspec.lock`):** Generated directly with Aqua Trivy (`trivy fs --format cyclonedx --output bom.json .`).
 
 ### `sinfallas/flutter-debug` (`Dockerfile-debug`, Non-Root Android USB Debug)
-* **Inherited QA Base:** Everything in `sinfallas/base-flutter:3.50` (Flutter `3.50.1`, Dart, `lcov`, `sqlite3`, `mutation_test`).
+* **Inherited QA Base:** Everything in `sinfallas/base-flutter:3.50` (Flutter `3.50.3`, Dart, `lcov`, `sqlite3`, `mutation_test`).
 * **Android Debug Toolchain:** OpenJDK `21` headless (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`), SHA-256 verified Android Command-Line Tools `17093898`, `platform-tools` (`adb`), `platforms;android-36`, `build-tools;36.0.0`, `ndk;28.2.13676358`, `cmake;3.22.1`, `usbutils` (`lsusb`), pre-accepted SDK licenses, and `flutter precache --android`.
 * **Runtime Guardrails:** Pre-sized `GRADLE_OPTS` (`-Xmx2048m`, `daemon=false`, `workers.max=2`) and writable `1777` cache mount points (`/gradle-cache`, `/pub-cache`, `/tmp/.android`) compatible with both `10001:10001` and `-u "$(id -u):$(id -g)"`.
 
 ### `sinfallas/flutter-builder` (`Dockerfile`, Android Release Builder)
-* **OS & SDKs:** Ubuntu `26.04`, OpenJDK `21`, Gradle `9.7.1` (+ pre-warmed wrapper `9.3.1`), Android SDK API `36` (`build-tools;36.0.0`), NDK `28.2.13676358`, CMake `3.22.1`, Flutter `3.47.9`, Ruby + Fastlane, `awscli`, `aria2`, `pixz`.
+* **OS & SDKs:** Ubuntu `26.04`, OpenJDK `21`, Gradle `9.9.4` (+ pre-warmed wrapper `9.3.1`), Android SDK API `36` (`build-tools;36.0.0`), NDK `28.2.13676358`, CMake `3.22.1`, Flutter `3.50.3`, Ruby + Fastlane, `awscli`, `aria2`, `pixz`.
 
 ## 4. Environment Variables, Permissions, and HEALTHCHECK (`base-flutter` & `flutter-debug`)
 
@@ -155,10 +155,11 @@ docker compose --profile pro down
 ./build-debug.sh --local
 ```
 
-* **Android release builder (`sinfallas/flutter-builder`):**
+* **Full Flutter image family orchestrator (`base-flutter` → `flutter-debug` → `flutter-builder`):**
 
 ```bash
 chmod +x build.sh
+./build.sh --check
 ./build.sh
 ```
 

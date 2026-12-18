@@ -18,13 +18,13 @@ It adds OpenJDK 21, the Android SDK (`platform-tools`/`adb`, `build-tools`, `pla
 
 | Tag | Flutter Version | Base Image | Architecture |
 | :--- | :--- | :--- | :--- |
-| `latest`, `stable`, `3.50` | `3.50.1` | `sinfallas/base-flutter:3.50` (`debian:trixie-slim`) | `linux/amd64` |
+| `latest`, `stable`, `3.50` | `3.50.3` | `sinfallas/base-flutter:3.50` (`debian:trixie-slim`) | `linux/amd64` |
 
 *(Android SDK `platform-tools`, `build-tools`, `ndk`, and `cmake` binaries from Google are distributed for `linux/amd64`.)*
 
 ## Preinstalled Toolchain
 
-* **Inherited from `sinfallas/base-flutter:3.50`:** Flutter `3.50.1`, Dart SDK, `flutter_tester`, `lcov`, `libsqlite3-dev`, `mutation_test`.
+* **Inherited from `sinfallas/base-flutter:3.50`:** Flutter `3.50.3`, Dart SDK, `flutter_tester`, `lcov`, `libsqlite3-dev`, `mutation_test`.
 * **JDK:** OpenJDK `21` headless (`openjdk-21-jdk-headless`, `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`).
 * **Android SDK (SHA-256 verified Command-Line Tools `17093898`):**
   * `platform-tools` (`adb`)
