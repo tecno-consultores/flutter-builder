@@ -7,7 +7,7 @@ SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
 ARG GRADLE_SHA256="b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
 ARG ANDROID_TOOLS_SHA256="c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3"
-ARG FLUTTER_AMD64_SHA256="2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce"
+ARG FLUTTER_AMD64_SHA256="42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468"
 
 ENV DEBIAN_FRONTEND="noninteractive"
 ENV JAVA_VERSION="21"
@@ -27,7 +27,7 @@ ENV ANDROID_ARCHITECTURE="x86_64"
 ENV ANDROID_SDK_ROOT="/usr/local/android-sdk"
 ENV ANDROID_HOME="/usr/local/android-sdk"
 ENV FLUTTER_CHANNEL="stable"
-ENV FLUTTER_VERSION="3.50.3"
+ENV FLUTTER_VERSION="3.50.4"
 ENV FLUTTER_ROOT="/opt/flutter"
 ENV FLUTTER_URL="https://storage.googleapis.com/flutter_infra_release/releases/$FLUTTER_CHANNEL/linux/flutter_linux_$FLUTTER_VERSION-$FLUTTER_CHANNEL.tar.xz"
 ENV PATH="$JAVA_HOME/bin:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/platforms:$FLUTTER_ROOT/bin:$GRADLE_HOME/bin:$PATH"
@@ -96,7 +96,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 ARG BUILD_DATE=""
 LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)" \
       org.opencontainers.image.title="sinfallas/flutter-builder" \
-      org.opencontainers.image.description="Android APK/AAB release builder with Ubuntu 26.04, OpenJDK 21, Gradle 9.9.4, Android SDK 36, Flutter 3.50.3 and Fastlane" \
+      org.opencontainers.image.description="Android APK/AAB release builder with Ubuntu 26.04, OpenJDK 21, Gradle 9.9.4, Android SDK 36, Flutter 3.50.4 and Fastlane" \
       org.opencontainers.image.source="https://github.com/tecno-consultores/flutter-builder" \
       org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/flutter-builder" \
       org.opencontainers.image.licenses="GPL-2.0-only" \

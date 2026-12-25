@@ -4,7 +4,14 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/), y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased] - 2026-12-18
+## [Unreleased] - 2026-12-25
+
+### 🚀 Añadido y Mejorado (Added & Changed)
+* **Actualización de Flutter `3.50.4` (Dart `3.14.4`):**
+  * Actualizado `FLUTTER_VERSION` `3.50.3` → `3.50.4` con nuevos `FLUTTER_AMD64_SHA256` y `FLUTTER_GIT_SHA` verificados en `Dockerfile-base`, `Dockerfile-debug` y `Dockerfile`.
+  * Actualizados `README.md`, `README-base.md`, `README-debug.md` y `README-builder.md`.
+
+## [2026-12-18]
 
 ### 🚀 Añadido y Mejorado (Added & Changed)
 * **Actualización de Flutter `3.50.3` y Gradle `9.9.4`:**

@@ -16,7 +16,7 @@
 
 | Tag | Flutter Version | Base OS | Architecture |
 | :--- | :--- | :--- | :--- |
-| `latest` | `3.50.3` | `ubuntu:26.04` | `linux/amd64` |
+| `latest` | `3.50.4` | `ubuntu:26.04` | `linux/amd64` |
 
 ## Preinstalled Toolchain
 
@@ -25,7 +25,7 @@
   * SHA-256 verified Android Command-Line Tools `17093898` (all licenses pre-accepted)
   * `platform-tools` (`adb`), `platforms;android-36`, `build-tools;36.0.0`
   * `ndk;28.2.13676358`, `cmake;3.22.1`
-* **Flutter:** Flutter `3.50.3` (`stable` channel) with `flutter precache --android` and Gradle plugin warmup completed during image build.
+* **Flutter:** Flutter `3.50.4` (`stable` channel) with `flutter precache --android` and Gradle plugin warmup completed during image build.
 * **Release & Automation Tools:** Ruby + `fastlane`, `awscli`, `build-essential`, `aria2`, `pixz`, `ssh`, `git`.
 * **Memory & Concurrency Guardrails:** Preconfigured `GRADLE_OPTS` and `/root/.gradle/gradle.properties` (`-Xmx2048m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=256m`, `org.gradle.daemon=false`, `org.gradle.workers.max=2`, `org.gradle.caching=true`) to override Flutter template defaults (`-Xmx8G`) and avoid container swap thrashing.
 
