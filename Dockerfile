@@ -84,7 +84,7 @@ RUN aria2c -x 16 -s 16 -k 1M --file-allocation=none --console-log-level=warn -d 
     && rm -fv /app/flutter.tar.xz \
     && git config --global --add safe.directory /opt/flutter \
     && flutter config --no-analytics --jdk-dir="$JAVA_HOME" \
-    && flutter precache --android \
+    && TAR_OPTIONS="--no-same-owner" flutter precache --android \
     && flutter create /tmp/warmup \
     && (cd /tmp/warmup/android && ./gradlew help --no-daemon) \
     && rm -rf /tmp/warmup \

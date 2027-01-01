@@ -4,12 +4,20 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/), y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased] - 2026-12-25
+## [1.4.0] - 2026-12-31
 
 ### 🚀 Añadido y Mejorado (Added & Changed)
+* **Overviews independientes para Docker Hub:** Añadidos `DOCKERHUB-base.md`, `DOCKERHUB-debug.md` y `DOCKERHUB-builder.md`.
 * **Actualización de Flutter `3.50.4` (Dart `3.14.4`):**
   * Actualizado `FLUTTER_VERSION` `3.50.3` → `3.50.4` con nuevos `FLUTTER_AMD64_SHA256` y `FLUTTER_GIT_SHA` verificados en `Dockerfile-base`, `Dockerfile-debug` y `Dockerfile`.
   * Actualizados `README.md`, `README-base.md`, `README-debug.md` y `README-builder.md`.
+
+### 🐛 Corregido (Fixed)
+* Añadido `TAR_OPTIONS="--no-same-owner"` (y `--no-same-owner` en `tar`) en `Dockerfile-base`, `Dockerfile-debug` y `Dockerfile` para que `flutter precache` extraiga artefactos con UIDs altos (`gradle-wrapper.tgz`, UID `397546`) sin fallar en entornos LXC sin privilegios o Docker rootless.
+* Elevado `--timeout 15m` en la auditoría Trivy de `build-debug.sh` para evitar falsos timeouts (`5m`) al escanear los recursos del Android SDK (`5.9 GB`).
+
+### 🔒 Seguridad (Security)
+* Recompilada la familia completa (`sinfallas/base-flutter`, `sinfallas/flutter-debug`, `sinfallas/flutter-builder`) sobre paquetes de seguridad Debian Trixie actualizados (`linux-libc-dev >= 6.12.123-1`, resolviendo 48 CVEs `HIGH`/`CRITICAL`).
 
 ## [2026-12-18]
 

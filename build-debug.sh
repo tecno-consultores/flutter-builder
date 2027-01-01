@@ -231,6 +231,7 @@ validar_imagen() {
     -v /var/run/docker.sock:/var/run/docker.sock:ro \
     -v qa11x_trivy_cache:/root/.cache/trivy \
     "$TRIVY_IMAGE" image \
+    --timeout 15m \
     --db-repository "$TRIVY_DB_REPOS" \
     --java-db-repository "$TRIVY_JAVA_DB_REPOS" \
     --severity HIGH,CRITICAL \

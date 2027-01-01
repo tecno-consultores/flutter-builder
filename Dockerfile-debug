@@ -55,7 +55,7 @@ RUN mkdir -p "${ANDROID_SDK_ROOT}/cmdline-tools" /tmp/android-dl /tmp/android-bu
         "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/pip"* \
         "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/_distutils_hack" \
         "${ANDROID_SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/python3/lib/python3.11/site-packages/distutils-precedence.pth" \
-    && HOME=/tmp PUB_CACHE=/opt/pub-cache flutter precache --android \
+    && TAR_OPTIONS="--no-same-owner" HOME=/tmp PUB_CACHE=/opt/pub-cache flutter precache --android \
     && chown -R root:root "${ANDROID_SDK_ROOT}" /opt/flutter /opt/pub-cache \
     && chmod -R a+rX "${ANDROID_SDK_ROOT}" /opt/flutter /opt/pub-cache \
     && rm -rf /root/.cache /root/.config /root/.dart-tool /root/.flutter* /tmp/android-build-home \

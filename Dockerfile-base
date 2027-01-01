@@ -33,7 +33,7 @@ RUN mkdir -p /opt /opt/pub-cache /pub-cache /tmp/flutter-dl \
          curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
            -o /tmp/flutter-dl/flutter.tar.xz \
          && printf '%s  %s\n' "${FLUTTER_AMD64_SHA256}" "/tmp/flutter-dl/flutter.tar.xz" | sha256sum -c - \
-         && tar -xJf /tmp/flutter-dl/flutter.tar.xz -C /opt; \
+         && tar --no-same-owner -xJf /tmp/flutter-dl/flutter.tar.xz -C /opt; \
        elif [[ "${TARGETARCH}" == "arm64" ]]; then \
          git clone --depth 1 --branch "${FLUTTER_VERSION}" https://github.com/flutter/flutter.git /opt/flutter \
          && [[ "$(git -C /opt/flutter rev-parse HEAD)" == "${FLUTTER_GIT_SHA}" ]]; \
@@ -44,7 +44,7 @@ RUN mkdir -p /opt /opt/pub-cache /pub-cache /tmp/flutter-dl \
     && rm -rf /tmp/flutter-dl \
     && git config --system --add safe.directory /opt/flutter \
     && HOME=/root PUB_CACHE=/opt/pub-cache flutter config --no-analytics --no-cli-animations \
-    && HOME=/root PUB_CACHE=/opt/pub-cache flutter precache --universal --linux \
+    && TAR_OPTIONS="--no-same-owner" HOME=/root PUB_CACHE=/opt/pub-cache flutter precache --universal --linux \
     && HOME=/root PUB_CACHE=/opt/pub-cache dart pub global activate mutation_test "${MUTATION_TEST_VERSION}" \
     && printf '#!/usr/bin/env bash\nset -euo pipefail\nsnap="$(find /opt/pub-cache/global_packages/mutation_test/bin -maxdepth 1 -name '\''mutation_test.dart-*.snapshot'\'' | head -n 1)"\nif [[ -n "${snap}" ]]; then\n  exec /opt/flutter/bin/cache/dart-sdk/bin/dart "${snap}" "$@"\nfi\nexec /opt/pub-cache/bin/mutation_test "$@"\n' > /usr/local/bin/mutation_test \
     && chmod 0755 /usr/local/bin/mutation_test \
