@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
 
 ARG BASE_IMAGE="sinfallas/base-flutter:3.50"
@@ -73,7 +73,7 @@ LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Cr
       org.opencontainers.image.description="Non-root Android USB debug Flutter ${FLUTTER_VERSION} container with OpenJDK ${JAVA_VERSION}, Android SDK ${ANDROID_VERSION}, NDK ${ANDROID_NDK_VERSION}, and ADB" \
       org.opencontainers.image.source="https://github.com/tecno-consultores/flutter-builder" \
       org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/flutter-debug" \
-      org.opencontainers.image.licenses="GPL-2.0-only" \
+      org.opencontainers.image.licenses="MIT AND LicenseRef-Android-SDK" \
       org.opencontainers.image.version="${FLUTTER_VERSION}" \
       org.opencontainers.image.created="${BUILD_DATE}"
 

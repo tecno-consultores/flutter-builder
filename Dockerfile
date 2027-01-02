@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
 
 FROM ubuntu:26.04
@@ -45,7 +45,7 @@ RUN rm -f /etc/dpkg/dpkg.cfg.d/excludes \
         libpulse0 libxcomposite1 libgl1 \
     && apt-get clean \
     && apt-get -y autoremove --purge \
-    && rm -rf /usr/bin/pebble /var/lib/pebble /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/* /usr/share/man/* /usr/share/doc/*
+    && rm -rf /usr/bin/pebble /var/lib/pebble /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/* /usr/share/man/*
 
 # fastlane
 RUN gem install fastlane -NV
@@ -99,7 +99,7 @@ LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Cr
       org.opencontainers.image.description="Android APK/AAB release builder with Ubuntu 26.04, OpenJDK 21, Gradle 9.9.4, Android SDK 36, Flutter 3.50.4 and Fastlane" \
       org.opencontainers.image.source="https://github.com/tecno-consultores/flutter-builder" \
       org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/flutter-builder" \
-      org.opencontainers.image.licenses="GPL-2.0-only" \
+      org.opencontainers.image.licenses="MIT AND LicenseRef-Android-SDK" \
       org.opencontainers.image.version="${FLUTTER_VERSION}" \
       org.opencontainers.image.created="${BUILD_DATE}"
 

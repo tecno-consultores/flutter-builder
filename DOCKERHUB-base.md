@@ -3,7 +3,7 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/sinfallas/base-flutter?style=flat&logo=docker&color=0db7ed)](https://hub.docker.com/r/sinfallas/base-flutter)
 [![Multi-Arch](https://img.shields.io/badge/Arch-linux%2Famd64%20%7C%20linux%2Farm64-informational)](https://hub.docker.com/r/sinfallas/base-flutter)
 [![Non-Root](https://img.shields.io/badge/User-10001%3A10001%20non--root-brightgreen)](https://hub.docker.com/r/sinfallas/base-flutter)
-[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-EN%20%7C%20ES-0db7ed)](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/)
 
 A ready-to-use, headless, non-root, multi-architecture **Flutter & Dart** container image (`debian:trixie-slim`) preloaded with **Flutter SDK `3.50.4`**, **`dart format`**, **`dart analyze`**, **`flutter test`**, **`lcov`**, **SQLite3 FFI libraries**, and **`mutation_test`** — so you can format, analyze, and test Dart/Flutter apps without installing Flutter on your host.
@@ -73,4 +73,4 @@ docker run --rm --restart=no --network none --read-only \
 - **Full Standalone Guide, CI/CD & Image Family Matrix:** [English](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/) · [Español](https://docs-11x.tecnoconsultores.net/es/qa-11x/docker-images/)
 - **Docker Troubleshooting (UID/GID, caches & read-only tips):** [docs-11x.tecnoconsultores.net/qa-11x/docker-troubleshooting/](https://docs-11x.tecnoconsultores.net/qa-11x/docker-troubleshooting/)
 - **Source Code & `Dockerfile-base`:** [github.com/tecno-consultores/flutter-builder](https://github.com/tecno-consultores/flutter-builder)
-- **License:** [GPL-2.0-only](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores)
+- **License:** [MIT](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores). Bundled tools (`Flutter`/`Dart`/`mutation_test` BSD-3-Clause, `lcov` GPL-2.0+) retain their upstream licenses (no Android SDK included); executing this container imposes no copyleft on your source code or outputs.

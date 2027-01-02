@@ -3,7 +3,7 @@
 [![Docker Pulls flutter-builder](https://img.shields.io/docker/pulls/sinfallas/flutter-builder?style=flat&logo=docker&label=pulls&color=blue)](https://hub.docker.com/r/sinfallas/flutter-builder)
 [![Arch flutter-builder](https://img.shields.io/badge/arch-linux%2Famd64-informational)](https://hub.docker.com/r/sinfallas/flutter-builder)
 [![Android SDK 36](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Fastlane-blue)](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile)
-[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+[![License: MIT / Android SDK](https://img.shields.io/badge/License-MIT%20%2F%20Android%20SDK-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
 
 ## Overview
 
@@ -92,4 +92,5 @@ docker run --rm --restart=no \
 * **GitHub Repository:** [tecno-consultores/flutter-builder](https://github.com/tecno-consultores/flutter-builder)
 * **Dockerfile:** [`Dockerfile`](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile)
 * **Author:** Copyright (C) 2026 Jesus Palencia `<sinfallas@gmail.com>` (Creado en Tecno Consultores)
-* **License:** [GPL-2.0-only](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+* **License:** [MIT License (`MIT`)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE) (Dockerfile/scripts; OCI image label `MIT AND LicenseRef-Android-SDK`)
+* **Third-Party Image Software & Android SDK Notice:** Preinstalled OSS tools (`Flutter`/`Dart` `BSD-3-Clause`, `OpenJDK` `GPL-2.0-with-classpath-exception`, `Gradle`/`awscli` `Apache-2.0`, `Fastlane` `MIT`) retain their upstream licenses and copyright notices (`/usr/share/doc/*/copyright`). **Android SDK Notice:** Bundled Android SDK/NDK components are governed by the **Google Android Software Development Kit License Agreement** (including Section 3.4 redistribution restrictions); by using this image, you agree to comply with Google's SDK terms.

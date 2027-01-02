@@ -4,7 +4,7 @@
 [![Multi-Arch base-flutter](https://img.shields.io/badge/arch-linux%2Famd64%20%7C%20linux%2Farm64-informational)](https://hub.docker.com/r/sinfallas/base-flutter)
 [![Non-Root 10001](https://img.shields.io/badge/user-10001%3A10001%20non--root-brightgreen)](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile-base)
 [![QA-11X Rule Zero](https://img.shields.io/badge/QA--11X-Offline--Ready%20%7C%20Read--Only-0db7ed)](https://github.com/tecno-consultores/qa-11x)
-[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
 
 ## Overview
 
@@ -100,4 +100,5 @@ docker run --rm --restart=no --network none \
 * **GitHub Repository:** [tecno-consultores/flutter-builder](https://github.com/tecno-consultores/flutter-builder)
 * **Dockerfile:** [`Dockerfile-base`](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile-base)
 * **Author:** Copyright (C) 2026 Jesus Palencia `<sinfallas@gmail.com>` (Creado en Tecno Consultores)
-* **License:** [GPL-2.0-only](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+* **License:** [MIT License (`MIT`)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+* **Third-Party Image Software Notice:** Preinstalled OS packages and Flutter/Dart tools (`Flutter SDK`/`Dart SDK`/`mutation_test` `BSD-3-Clause`, `lcov` `GPL-2.0-or-later`) remain governed by their respective upstream licenses. This image contains **no** Android SDK components. Executing this container imposes no copyleft obligations on your own source code or build artifacts.

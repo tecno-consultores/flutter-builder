@@ -4,7 +4,7 @@
 [![Docker Pulls flutter-debug](https://img.shields.io/docker/pulls/sinfallas/flutter-debug?style=flat&logo=docker&label=flutter-debug%20pulls&color=2ea44f)](https://hub.docker.com/r/sinfallas/flutter-debug)
 [![Docker Pulls base-flutter](https://img.shields.io/docker/pulls/sinfallas/base-flutter?style=flat&logo=docker&label=base-flutter%20pulls&color=0db7ed)](https://hub.docker.com/r/sinfallas/base-flutter)
 [![Multi-Arch base-flutter](https://img.shields.io/badge/base--flutter-linux%2Famd64%20%7C%20linux%2Farm64-informational)](https://hub.docker.com/r/sinfallas/base-flutter)
-[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+[![License: MIT / Android SDK](https://img.shields.io/badge/License-MIT%20%2F%20Android%20SDK-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
 [![QA-11X Rule Zero](https://img.shields.io/badge/QA--11X-Non--Root%20%7C%20Offline--Ready-0db7ed)](https://github.com/tecno-consultores/qa-11x)
 
 ## 1. Purpose and Image Ecosystem
@@ -182,4 +182,5 @@ docker run --rm --restart=no \
 * **GitHub Repository:** [https://github.com/tecno-consultores/flutter-builder](https://github.com/tecno-consultores/flutter-builder)
 * **QA-11X Blueprints:** [https://github.com/tecno-consultores/qa-11x](https://github.com/tecno-consultores/qa-11x)
 * **Author:** Copyright (C) 2026 Jesus Palencia `<sinfallas@gmail.com>` (Creado en Tecno Consultores)
-* **License:** [GNU General Public License v2.0 only (GPL-2.0-only)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+* **License:** Repository definitions, Dockerfiles, scripts, documentation, and `example-base/` fixtures are distributed under the [MIT License (`MIT`)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE). OCI labels: `MIT` (`sinfallas/base-flutter`) and `MIT AND LicenseRef-Android-SDK` (`sinfallas/flutter-debug`, `sinfallas/flutter-builder`).
+* **Third-Party Image Software & Android SDK Notice:** Preinstalled open-source tools (`Flutter SDK`/`Dart SDK`/`mutation_test` `BSD-3-Clause`, `lcov` `GPL-2.0-or-later`, `OpenJDK` `GPL-2.0-with-classpath-exception`, `Gradle`/`awscli` `Apache-2.0`, `Fastlane` `MIT`) remain governed by their respective upstream licenses. **Android SDK Notice (`flutter-debug` & `flutter-builder` only):** Those two images bundle Android SDK/NDK components governed by the **Google Android Software Development Kit License Agreement** (including Section 3.4 redistribution restrictions); by using them, you agree to comply with Google's SDK terms. `sinfallas/base-flutter` contains **no** Android SDK components. Executing these containers to compile or test your Flutter app imposes no copyleft on your application code or binaries.

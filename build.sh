@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Made by Sinfallas <sinfallas@gmail.com>
-# Licence: GPL-2.0-only
+# SPDX-License-Identifier: MIT
+# License: MIT
 # Unified orchestrator for the Flutter image family:
 #   1) sinfallas/base-flutter  (multi-arch :3.50, :stable, :latest via build-base.sh)
 #   2) sinfallas/flutter-debug (amd64 :3.50, :stable, :latest via build-debug.sh)

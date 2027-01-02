@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Made by Sinfallas <sinfallas@gmail.com>
-# Licence: GPL-2.0-only
+# SPDX-License-Identifier: MIT
+# License: MIT
 # Dedicated QA-11X build & certification script for Dockerfile-base (sinfallas/base-flutter)
 
 set -euo pipefail

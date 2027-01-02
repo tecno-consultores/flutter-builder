@@ -3,7 +3,7 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/sinfallas/flutter-builder?style=flat&logo=docker&color=blue)](https://hub.docker.com/r/sinfallas/flutter-builder)
 [![Arch](https://img.shields.io/badge/Arch-linux%2Famd64-informational)](https://hub.docker.com/r/sinfallas/flutter-builder)
 [![Android SDK 36](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20Fastlane-blue)](https://hub.docker.com/r/sinfallas/flutter-builder)
-[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+[![License: MIT / Android SDK](https://img.shields.io/badge/License-MIT%20%2F%20Android%20SDK-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-EN%20%7C%20ES-0db7ed)](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/)
 
 An all-in-one CI/CD release builder image on Ubuntu `26.04` LTS with **Flutter `3.50.4`**, **OpenJDK `21`**, **Gradle `9.9.4`**, **Android SDK `36` / NDK `28`**, and **Ruby Fastlane** — built to compile obfuscated Android APKs and signed App Bundles (`.aab`), export debug symbols, and publish to Google Play without installing mobile toolchains on your CI runner.
@@ -65,4 +65,4 @@ docker run --rm --restart=no \
 
 - **Full Standalone Guide & Image Family Matrix:** [English](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/) · [Español](https://docs-11x.tecnoconsultores.net/es/qa-11x/docker-images/)
 - **Source Code, `docker-compose.yml` & `env.example`:** [github.com/tecno-consultores/flutter-builder](https://github.com/tecno-consultores/flutter-builder)
-- **License:** [GPL-2.0-only](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores)
+- **License:** [MIT](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE) (`MIT AND LicenseRef-Android-SDK`) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores). Bundled OSS tools (`Flutter`/`Dart` BSD-3-Clause, `OpenJDK` GPL-2.0-CE, `Gradle`/`awscli` Apache-2.0, `Fastlane` MIT) retain their upstream licenses. **Android SDK Notice:** Bundled Android SDK/NDK components are subject to the Google Android SDK License Agreement (incl. Section 3.4 redistribution terms); using this image implies acceptance of Google's SDK terms.

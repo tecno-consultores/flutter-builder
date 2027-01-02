@@ -4,6 +4,14 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/), y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.4.1] - 2027-01-02
+
+### Changed
+- Relicensed repository definitions, `Dockerfile*`, `build*.sh`, `README*.md`, and `DOCKERHUB*.md` from `GPL-2.0-only` to `MIT` and removed the contradictory legacy `COPYING` (`GPL-2.0-or-later`) file.
+- Updated OCI image licenses to `MIT` (`sinfallas/base-flutter`) and `MIT AND LicenseRef-Android-SDK` (`sinfallas/flutter-debug`, `sinfallas/flutter-builder`).
+- Preserved `/usr/share/doc/*/copyright` files in `Dockerfile` (`sinfallas/flutter-builder`) instead of deleting `/usr/share/doc/*`.
+- Added explicit **Third-Party Image Software & Android SDK Notice** (including Google Android SDK License Agreement Section 3.4 terms for `flutter-debug` and `flutter-builder`).
+
 ## [1.4.0] - 2026-12-31
 
 ### 🚀 Añadido y Mejorado (Added & Changed)

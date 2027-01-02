@@ -4,7 +4,7 @@
 [![Arch flutter-debug](https://img.shields.io/badge/arch-linux%2Famd64-informational)](https://hub.docker.com/r/sinfallas/flutter-debug)
 [![Non-Root 10001](https://img.shields.io/badge/user-10001%3A10001%20non--root-brightgreen)](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile-debug)
 [![Android SDK 36](https://img.shields.io/badge/Android%20SDK-API%2036%20%7C%20ADB%20%7C%20NDK%2028-3ddc84)](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile-debug)
-[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+[![License: MIT / Android SDK](https://img.shields.io/badge/License-MIT%20%2F%20Android%20SDK-blue.svg)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
 
 ## Overview
 
@@ -158,4 +158,5 @@ HOST_UID="$(id -u)" HOST_GID="$(id -g)" PLUGDEV_GID="$(getent group plugdev | cu
 * **GitHub Repository:** [tecno-consultores/flutter-builder](https://github.com/tecno-consultores/flutter-builder)
 * **Dockerfile:** [`Dockerfile-debug`](https://github.com/tecno-consultores/flutter-builder/blob/main/Dockerfile-debug)
 * **Author:** Copyright (C) 2026 Jesus Palencia `<sinfallas@gmail.com>` (Creado en Tecno Consultores)
-* **License:** [GPL-2.0-only](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE)
+* **License:** [MIT License (`MIT`)](https://github.com/tecno-consultores/flutter-builder/blob/main/LICENSE) (Dockerfile/scripts; OCI image label `MIT AND LicenseRef-Android-SDK`)
+* **Third-Party Image Software & Android SDK Notice:** Preinstalled OSS tools (`Flutter`/`Dart` `BSD-3-Clause`, `OpenJDK` `GPL-2.0-with-classpath-exception`) retain their upstream licenses. **Android SDK Notice:** Bundled Android SDK/NDK components are governed by the **Google Android Software Development Kit License Agreement** (including Section 3.4 redistribution restrictions); by using this image, you agree to comply with Google's SDK terms.
