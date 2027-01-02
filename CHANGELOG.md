@@ -4,6 +4,12 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/), y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.4.2] - 2027-01-02
+
+### Added
+- Added repository governance and security documentation: `GOVERNANCE.md`, `CONTRIBUTING.md`, and `SECURITY.md`, explicitly documenting the `MIT (base-flutter) / MIT AND LicenseRef-Android-SDK (flutter-debug, flutter-builder)` licensing policy, third-party notices, `Rule Zero` hardening baseline, and GitHub Security Advisories workflow.
+- Linked governance and security policies across `README*.md` and `DOCKERHUB-base.md, DOCKERHUB-debug.md, DOCKERHUB-builder.md`.
+
 ## [1.4.1] - 2027-01-02
 
 ### Changed
